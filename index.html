@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>トクティーシステム</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <nav id="nav" aria-label="メインメニュー"></nav>
+  <main id="main"><div class="loading">データを読み込んでいます…</div></main>
+</div>
+<button id="navshow" type="button" data-nav="show" aria-label="メニューを表示">☰ メニュー</button>
+<div id="toast" role="status"></div>
+
+<!-- 読み込み順に意味があります（上から順） -->
+<script src="js/util.js"></script>
+<script src="js/config.js"></script>
+<script src="js/config.local.js"></script><!-- 管理者・担当者のメールアドレス（GitHubに上げない。無くても動く） -->
+<script src="js/columns.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/mock.js"></script>
+<script src="js/api.js"></script>
+<script src="js/reportlogic.js"></script>
+<script src="js/mypagelogic.js"></script>
+<script src="js/columnlogic.js"></script>
+<script src="js/rowcolorlogic.js"></script>
+<script src="js/companylogic.js"></script>
+<script src="js/visalogic.js"></script>
+<script src="js/visaapplogic.js"></script>
+<script src="js/referlogic.js"></script>
+<script src="js/numberslogic.js"></script>
+<script src="js/tablelogic.js"></script>
+<script src="js/authlogic.js"></script>
+<script src="js/userlogic.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/pages/workers.js"></script>
+<script src="js/pages/report.js"></script>
+<script src="js/pages/visacheck.js"></script>
+<script src="js/pages/visaapp.js"></script>
+<script src="js/pages/referral.js"></script>
+<script src="js/pages/transfer.js"></script>
+<script src="js/pages/numbers.js"></script>
+<script src="js/pages/companies.js"></script>
+<script src="js/pages/users.js"></script>
+<script src="js/pages/mypage.js"></script>
+<script src="js/tabletools.js"></script><!-- 全ての表に並べ替え・絞り込み（pages より後・app.js の前） -->
+<script src="js/app.js"></script>
+</body>
+</html>
