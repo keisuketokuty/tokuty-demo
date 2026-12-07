@@ -210,3 +210,7 @@ nav .ubox .lo{border:1px solid #55544F;justify-content:center;width:100%;min-hei
 .clamp{display:inline-block;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
 .grid .clamp{max-width:none;white-space:pre-wrap;overflow:visible;display:block}
 textarea.cellinput{height:auto;width:100%;min-width:260px;box-sizing:border-box;font:inherit;padding:6px 8px;border:1px solid #1F3A5F;border-radius:6px;white-space:pre-wrap}
+
+/* 部署の切り替え（メニューの一番上） */
+#nav .dept{display:flex;align-items:center;gap:8px;padding:12px 14px 8px;font-size:12px;color:#C9C8C2}
+#nav .dept select{flex:1;height:30px;border:1px solid #55544F;border-radius:6px;background:#2A2927;color:#fff;font:inherit;font-size:13px;padding:0 6px}

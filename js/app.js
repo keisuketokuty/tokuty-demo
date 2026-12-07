@@ -72,13 +72,31 @@
     TK.store.set(NAVKEY, t.dataset.nav === 'hide'); applyNav();
   });
   applyNav();
+  // 部署の切り替え（メニューの一番上。自分のブラウザに保存。ログインした人のチームがあれば、最初はその部署）
+  const DEPT_KEY = 'tk.dept.v1';
+  const deptKey = function () { return DEPT_KEY + '.' + (String((TK.auth && TK.auth.user && TK.auth.user.email) || '').trim().toLowerCase() || 'guest'); };
+  function curDept() {
+    if (!S.dept) { const st = TK.myLogic.staffOf(TK.auth.user.email, TK.STAFF); S.dept = TK.deptLogic.pick(TK.store.get(deptKey(), ''), TK.deptLogic.defaultFor(st && st.team)); }
+    return S.dept;
+  }
+  const menuNav = function () { return TK.deptLogic.filterNav(NAV, curDept(), TK.myLogic.isAdmin(TK.auth.user.email, TK.ADMINS)); };
+  document.addEventListener('change', function (e) {
+    const t = e.target;
+    if (!t.dataset || !t.dataset.dept || !(TK.auth && TK.auth.user)) return;
+    if (!TK.deptLogic.valid(t.value)) return;
+    S.dept = t.value; TK.store.set(deptKey(), S.dept);
+    if (!TK.deptLogic.hasPage(NAV, S.dept, TK.myLogic.isAdmin(TK.auth.user.email, TK.ADMINS), S.view)) { S.view = 'mypage'; S.detail = null; S.stack = []; S.back = null; }   // この部署のメニューに無いページにいたら、マイページへ
+    TK.rerender();
+  });
   function renderNav() {
     if (!(TK.auth && TK.auth.user)) { document.getElementById('nav').innerHTML = '<div class="brand">トクティーシステム</div>'; return; }   // ログイン前はメニューを出さない
     document.getElementById('nav').innerHTML =
+      '<label class="dept">部署<select data-dept="1" aria-label="部署の切り替え">' + TK.deptLogic.DEPTS.map(function (d) { return '<option value="' + d.id + '"' + (curDept() === d.id ? ' selected' : '') + '>' + h(d.label) + '</option>'; }).join('') + '</select></label>' +
+      (TK.deptLogic.PENDING[curDept()] ? '<div class="dim" style="font-size:11px;padding:0 14px 6px;line-height:1.5">この部署用のメニューは、これから決めます（いまは共通のページだけ）</div>' : '') +
       '<button class="navhide" data-nav="hide" title="メニューを隠す（左上の「☰ メニュー」で戻せます）">« メニューを隠す</button>' +
       '<div class="brand">トクティーシステム</div>' +
       '<div class="sub">' + (D ? 'データ：' + h(D.label) + '<br>基準日 ' + h(D.today) : '') + '</div>' +
-      NAV.filter(function (s) { return !s.adminOnly || TK.myLogic.isAdmin(TK.auth.user.email, TK.ADMINS); }).map(function (s) {
+      menuNav().map(function (s) {
         return '<div class="sec">' + h(s.sec) + '</div>' + s.items.map(function (it) {
           return '<button data-a="go" data-v="' + it.id + '" class="' + (S.view === it.id ? 'on' : '') + (it.ready ? '' : ' soon') + '">' + h(it.label) + (it.ready ? '' : '<span class="tag">準備中</span>') + '</button>';
         }).join('');
