@@ -205,3 +205,8 @@ nav .ubox .lo{border:1px solid #55544F;justify-content:center;width:100%;min-hei
 .tsbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:8px 16px;border-top:1px solid #E6E5E0;background:#FAFAF8}
 .tsbar input,.tsbar select{height:30px;border:1px solid #D6D5CF;border-radius:6px;padding:0 8px;font:inherit;font-size:13px;background:#fff}
 .tsbar input[data-ts="q"]{width:200px}
+
+/* 長い文章（留意点など）：表は1行に省略。詳細の中は全文を折り返して出す */
+.clamp{display:inline-block;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.grid .clamp{max-width:none;white-space:pre-wrap;overflow:visible;display:block}
+textarea.cellinput{height:auto;width:100%;min-width:260px;box-sizing:border-box;font:inherit;padding:6px 8px;border:1px solid #1F3A5F;border-radius:6px;white-space:pre-wrap}

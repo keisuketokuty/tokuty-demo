@@ -18,14 +18,14 @@
   const WP = function () { return TK.pages.workers; };
 
   let D = null, rows = [], emb = false;   // emb：就業者管理表の企業名から開いた表示（企業一覧と同じ内容。「戻る」と就業者名のリンクだけ違う）
-  const S = { q: '', ind: '', area: '', sales: '', cs: '', coord: '', council: '', coop: '', coopW: '', info: '', showEmpty: false, risk: false, sort: { k: 'name', d: 1 }, limit: 100, open: false, cur: null, pop: null, coopOpen: false };
+  const S = { q: '', ind: '', area: '', sales: '', cs: '', coord: '', council: '', coop: '', coopW: '', info: '', arrears: '', showEmpty: false, risk: false, sort: { k: 'name', d: 1 }, limit: 100, open: false, cur: null, pop: null, coopOpen: false };
   const CF = { name: '', role: '', tel: '', mail: '' };   // 担当者の追加フォームの入力（描き直しても残す）
   const MF = { text: '' };                                  // メモの追加フォームの入力
   const toSlash = function (v) { return String(v || '').replace(/-/g, '/'); }, toDash = function (v) { return String(v || '').replace(/[/]/g, '-'); };
   const me = function () { return TK.auth && TK.auth.user ? TK.auth.user : { email: '', name: '' }; };
 
   /** 一覧の列：[キー, 表示名, 種類（n＝人数・押すと一覧／c＝加盟・登録の状況／空＝文字）] */
-  const COLS = [['name', '企業名'], ['code', 'ユニークコード'], ['infoS', '企業情報', 'c'], ['adr', '住所'], ['rep', '代表者'], ['tel', 'TEL'], ['mail', 'メール'], ['firstD', '初めて受け入れた日'],
+  const COLS = [['name', '企業名'], ['code', 'ユニークコード'], ['infoS', '企業情報', 'c'], ['arrears', '滞納履歴', 'c'], ['caution', '企業留意点'], ['adr', '住所'], ['rep', '代表者'], ['tel', 'TEL'], ['mail', 'メール'], ['firstD', '初めて受け入れた日'],
     ['active', '就業者数', 'n'], ['pre', '就業予定者数', 'n'], ['retY', '当年の退職者数', 'n'], ['retP', '前年までの退職者数', 'n'], ['retPlan', '退職予定者数', 'n'], ['total', '受け入れ累計', 'n'],
     ['exp3', '在留期限3か月以内', 'n'], ['councilS', '協議会', 'c'], ['coopS', '協力確認書（企業）', 'c'], ['coopWS', '協力確認書（就業者）', 'c'], ['contactsN', '担当者', 'n'],
     ['ind', '業種'], ['area', '勤務地'], ['sales', '営業'], ['cs', '担当CS'], ['coord', '外国人CS']];
@@ -48,6 +48,14 @@
     return '<b class="warn">一部のみ</b> <span class="dim" style="font-size:11.5px">' + st.n + '/' + st.m + '名</span>';
   }
 
+  /** 滞納履歴の表示（あり・以前あり＝注意の色／なし＝緑の印／不明＝薄く） */
+  function arrearsTag(v) {
+    if (v === 'あり') return '<b class="warn" style="background:#FDEBD8;padding:1px 8px;border-radius:10px">あり</b>';
+    if (v === '以前あり') return '<b class="warn">以前あり</b>';
+    if (v === 'なし') return '<span class="tag2">なし</span>';
+    return '<span class="dim">不明</span>';
+  }
+
   function cell(r, c) {
     const k = c[0], t = c[2];
     if (k === 'name') return '<button class="lk" data-a="mc" data-v="' + h(r.name) + '">' + h(r.name) + '</button>';
@@ -56,7 +64,9 @@
       const warn = k === 'exp3', n = r[k];
       return n ? '<button class="lk" data-c="pop" data-k="' + KIND[k] + '" data-n="' + h(r.name) + '" title="押すと、この' + h(c[1]) + 'の一覧を開きます">' + (warn ? '<b class="warn">' + n + '</b>' : n) + '</button>' : num(0);
     }
+    if (k === 'caution') return r.caution ? '<span class="clamp" title="' + h(r.caution) + '">' + h(r.caution) + '</span>' : dash;
     if (t === 'c') {
+      if (k === 'arrears') return arrearsTag(r.arrears);
       if (k === 'infoS') { const miss = V.infoItems(r).filter(function (x) { return !x.ok; }).map(function (x) { return x.label; }); return r.infoS === '済' ? '<span class="tag2">済</span>' : '<b class="warn" title="未入力：' + h(miss.join('、')) + '">未</b> <span class="dim" style="font-size:11.5px">' + h(miss.join('・')) + '</span>'; }
       if (k === 'councilS') return stateTag(r.council, 'council');
       if (k === 'coopWS') return stateTag(r.coopW, 'coop');
@@ -122,7 +132,7 @@
     const live = rows.filter(function (r) { return r.active + r.pre > 0; });
     const sum = function (k) { return live.reduce(function (s, r) { return s + r[k]; }, 0); };
     const kpi = function (l, v, s) { return '<div class="card kpi"><div class="l">' + l + '</div><div class="v">' + v + '</div><div class="s">' + s + '</div></div>'; };
-    const nF = FILTERS.filter(function (f) { return S[f[0]]; }).length + (S.council ? 1 : 0) + (S.coop ? 1 : 0) + (S.coopW ? 1 : 0) + (S.info ? 1 : 0) + (S.showEmpty ? 1 : 0) + (S.risk ? 1 : 0);
+    const nF = FILTERS.filter(function (f) { return S[f[0]]; }).length + (S.council ? 1 : 0) + (S.coop ? 1 : 0) + (S.coopW ? 1 : 0) + (S.info ? 1 : 0) + (S.arrears ? 1 : 0) + (S.showEmpty ? 1 : 0) + (S.risk ? 1 : 0);
     return '<div class="top"><div><div class="crumb">就業者管理</div><h1>企業一覧</h1></div></div>' +
       '<div class="kpis" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">' +
       kpi('企業数', live.length + '<span style="font-size:14px;font-weight:500">社</span>', '就業者・就業予定者がいる企業（退職者だけの企業を含めると ' + rows.length + '社）') +
@@ -150,6 +160,7 @@
       return '<label class="fld">' + f[1] + '<select data-c="f" data-v="' + f[0] + '"><option value="">すべて</option>' +
         C.options(rows, f[0]).map(function (x) { return '<option' + (S[f[0]] === x ? ' selected' : '') + '>' + h(x) + '</option>'; }).join('') + '</select></label>';
     }).join('') + st('council', '協議会') + st('coop', '協力確認書（企業）') + st('coopW', '協力確認書（就業者）') +
+      '<label class="fld">滞納履歴<select data-c="f" data-v="arrears"><option value="">すべて</option>' + C.ARREARS.map(function (x) { return '<option' + (S.arrears === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label>' +
       '<label class="fld">企業情報<select data-c="f" data-v="info"><option value="">すべて</option><option' + (S.info === '済' ? ' selected' : '') + '>済</option><option' + (S.info === '未' ? ' selected' : '') + '>未</option></select></label>' +
       '<label class="chk" style="margin-bottom:6px"><input type="checkbox" data-c="risk"' + (S.risk ? ' checked' : '') + '>ビザの要対応（3か月以内・期限切れ・申請中）がある企業だけ</label>' +
       '<label class="chk" style="margin-bottom:6px"><input type="checkbox" data-c="empty"' + (S.showEmpty ? ' checked' : '') + '>在籍中・就業前がいない企業（退職者だけ）も表示</label>' +
@@ -240,6 +251,8 @@
       pfv('初めて受け入れた日', r.firstD) +
       '<div><div class="k">業種 / 勤務地</div><div class="v">' + (r.ind ? h(r.ind) : dash) + ' / ' + (r.area ? h(r.area) : dash) + '</div></div>' +
       '<div><div class="k">営業 / 担当CS / 外国人CS</div><div class="v">' + (r.sales ? h(r.sales) : dash) + ' / ' + (r.cs ? h(r.cs) : dash) + ' / ' + (r.coord ? h(r.coord) : dash) + '</div></div>' +
+      '<div><div class="k">滞納履歴 <span class="ot">入力・全社共有</span></div><div class="v"><select data-c="info" data-k="arrears" aria-label="滞納履歴">' + C.ARREARS.map(function (x) { return '<option' + (r.arrears === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select> ' + arrearsTag(r.arrears) + '</div></div>' +
+      field('企業留意点（自由記述。トラブルの状況・対応の悪さなどを書いて共有）', '<textarea data-c="info" data-k="caution" rows="4" placeholder="例：○月に支払いの遅れあり。連絡は担当者宛に…" style="width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid #CFCEC8;border-radius:8px">' + h(r.caution) + '</textarea>', true) +
       field('メールアドレス（会社の代表。ここで入力・全社共有）', '<input data-c="info" data-k="mail" type="email" value="' + h(r.mail) + '" placeholder="name@example.com" autocomplete="off" style="width:100%">') + '</div>' +
       contactsBlock + councilBlock + coopBlock + '</section>' +
       '<section class="card" style="margin-top:16px"><div class="hd"><h2>就業者一覧（退職者・退職予定者を含む　' + ws.length + '名）</h2><span class="crumb">面談状況・リンクつき</span></div>' + workerTable(ws) + '</section>' +
@@ -285,6 +298,7 @@
     else if (c === 'info' && S.cur) {
       const k = t.dataset.k, v = t.value.trim();
       if (k === 'mail' && !mailOk(v)) { TK.toast('メールアドレスの形式が正しくありません'); TK.rerender(); return; }
+      if (k === 'arrears' && C.ARREARS.indexOf(v) < 0) { TK.toast('滞納履歴は、あり・以前あり・なし・不明から選んでください'); TK.rerender(); return; }
       api().set(S.cur, (function () { const o = {}; o[k] = v; return o; })());
       TK.toast('保存しました'); return;
     }
@@ -305,7 +319,7 @@
     if (c === 'sort') { const k = t.dataset.v; S.sort = { k: k, d: S.sort.k === k && S.sort.d > 0 ? -1 : 1 }; set('co-tbl', table()); }
     else if (c === 'more') { S.limit += 100; set('co-tbl', table()); }
     else if (c === 'filt') { S.open = !S.open; TK.rerender(); }
-    else if (c === 'clear') { FILTERS.forEach(function (f) { S[f[0]] = ''; }); S.council = ''; S.coop = ''; S.coopW = ''; S.info = ''; S.risk = false; S.showEmpty = false; S.limit = 100; TK.rerender(); }
+    else if (c === 'clear') { FILTERS.forEach(function (f) { S[f[0]] = ''; }); S.council = ''; S.coop = ''; S.coopW = ''; S.info = ''; S.arrears = ''; S.risk = false; S.showEmpty = false; S.limit = 100; TK.rerender(); }
     else if (c === 'pop') {
       const same = S.pop && S.pop.name === t.dataset.n && S.pop.kind === t.dataset.k;
       S.pop = same ? null : { name: t.dataset.n, kind: t.dataset.k };

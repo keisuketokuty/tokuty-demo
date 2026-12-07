@@ -30,6 +30,7 @@
     if (v === '' || v == null) return '<span class="dim">—</span>';
     if (c.t === 'money') return h(Number(v).toLocaleString('ja-JP')) + '円';
     if (c.t === 'days') return h(v) + '日';
+    if (c.long) return '<span class="clamp" title="' + h(v) + '">' + h(v) + '</span>';   // 長い文章：表は省略表示（全文はマウスを乗せる／詳細で見る）
     if (c.t === 'url') return /^https?:\/\//.test(v) ? '<a href="' + h(v) + '" target="_blank" rel="noopener noreferrer">開く</a>' : h(v);
     return h(v);
   };

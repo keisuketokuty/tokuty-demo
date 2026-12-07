@@ -14,6 +14,8 @@
   const simple = function (s) { return String(s == null ? '' : s).normalize('NFKC').replace(/[\s　]/g, '').toLowerCase(); };
 
   /** 「担当」として集める列（キー, 表示名） */
+  /** 滞納履歴の選択肢（ユーザー指示 2026-12-07）。未入力は「不明」として扱う */
+  C.ARREARS = ['あり', '以前あり', 'なし', '不明'];
   C.PEOPLE = [['sales', '営業'], ['cs', '担当CS'], ['coord', '外国人CS']];
 
   /** 今日から3か月後までの日数（月末は末日に収める）。today が無いときは92日 */
@@ -148,6 +150,7 @@
     const memos = Array.isArray(rec.memos) ? rec.memos : (String(rec.memo || '').trim() ? [{ id: 'old', text: String(rec.memo).trim(), by: '', at: '' }] : []);
     return Object.assign({}, row, {
       adr: row.pfAdr || '', tel: row.pfTel || '', rep: row.pfRep || '', mail: pick(rec.mail, ''), code: row.code || '', memos: memos,
+      arrears: C.ARREARS.indexOf(String(rec.arrears || '').trim()) >= 0 ? String(rec.arrears).trim() : '不明', caution: String(rec.caution == null ? '' : rec.caution).trim(),
       contacts: Array.isArray(rec.contacts) ? rec.contacts : []
     }, { contactsN: Array.isArray(rec.contacts) ? rec.contacts.length : 0, memoN: memos.length });
   };
@@ -251,6 +254,7 @@
       if (f.coop && r.coop.s !== f.coop) return false;
       if (f.coopW && r.coopW.s !== f.coopW) return false;
       if (f.info && r.infoS !== f.info) return false;
+      if (f.arrears && r.arrears !== f.arrears) return false;
       if (!C.matchName(r.name, f.q) && !(r.code && simple(f.q) && simple(r.code).indexOf(simple(f.q)) >= 0)) return false;
       return ['ind', 'area', 'sales', 'cs', 'coord'].every(function (k) { return !f[k] || String(r[k] || '').split('、').indexOf(f[k]) >= 0; });
     });

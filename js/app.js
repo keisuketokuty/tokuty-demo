@@ -152,10 +152,12 @@
   function restore(el, w, k) { el.innerHTML = el.dataset.href ? WP().dateLink(w[k], el.dataset.href) : WP().fmtVal(w, k); }
   function startEdit(el, w, k) {
     const c = TK.COLMAP[k], old = w[k] == null ? '' : w[k];
-    const input = document.createElement(c.opts ? 'select' : 'input');
+    const input = document.createElement(c.opts ? 'select' : c.long ? 'textarea' : 'input');
     if (c.opts) {                        // 選択肢から選ぶ列（転職支援ステータスなど）。空にもできる。いま入っている値が選択肢に無くても消さない
       [''].concat(c.opts, old && c.opts.indexOf(old) < 0 ? [old] : []).forEach(function (v) { const o = document.createElement('option'); o.value = v; o.textContent = v || '（未設定）'; input.appendChild(o); });
       input.value = old;
+    } else if (c.long) {                 // 長い文章の列（留意点など）：複数行。Ctrl+Enter か、欄の外を押すと保存。Escで取り消し
+      input.value = old; input.rows = 4; input.placeholder = '自由に記入（Ctrl+Enterで保存）';
     } else {
       input.type = c.t === 'date' ? 'date' : (c.t === 'money' || c.t === 'days') ? 'number' : 'text';
       input.value = c.t === 'date' ? String(old).replace(/\//g, '-') : old;
@@ -179,7 +181,7 @@
       if (commit) commitEdit(el, w, k, input.value); else restore(el, w, k);
     }
     input.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Enter') { ev.preventDefault(); finish(true); }
+      if (ev.key === 'Enter' && (!c.long || ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); finish(true); }
       else if (ev.key === 'Escape') finish(false);
     });
     input.addEventListener('blur', function () { finish(true); });

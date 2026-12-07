@@ -25,6 +25,7 @@
     ['ret', '退職・保証'],
     ['tj', '転職支援'],
     ['cons', '建設計画'],
+    ['note', '留意点'],
     ['memo', '管理・その他'],
     ['custom', '追加した列']   // 画面から追加した列（setCustomCols）。0件のときは画面に出さない
   ];
@@ -154,6 +155,8 @@
   c('tjCo', '転職先企業', 'tj', 'text', '（システム追加）転職先の企業名');
   c('tjStaff', '転職支援担当者', 'tj', 'text', '（システム追加）転職支援の担当者（トクティースタッフ）');
   c('tjD', '転職支援ステータス入力日', 'tj', 'date', '（システム追加）転職支援ステータスを入れた日（自動。直すこともできる）');
+  // 就業者留意点（自由記述。トラブルの状況・対応の悪さなどを書いて共有する）
+  c('caution', '就業者留意点', 'note', 'text', '（システム追加）トラブルの状況・対応の悪さなどのメモ（共有）', true);
   c('con', '建設計画', 'cons', 'text', '建設計画');
   // ビザ申請管理ページの「建設計画（未・済）」と添付リンク（システム追加）
   c('conSt', '建設計画（未・済）', 'cons', 'text', '（システム追加）ビザ申請管理ページの建設計画：未／済');
@@ -202,6 +205,7 @@
   // 入力のしかた：opts＝選択肢から選ぶ／staff＝トクティースタッフの名前を候補に出す（セルのダブルクリック・詳細画面の入力で使う）
   TK.COLMAP.tjSt.opts = TK.TJ_STATUS;
   TK.COLMAP.go2.opts = ['', '2号変更'];
+  TK.COLMAP.caution.long = true;   // 長い文章（複数行）。表は省略表示、入力は複数行の欄
   TK.COLMAP.tjStaff.staff = true;
   TK.DATECOLS = C.filter(function (x) { return x.t === 'date'; }); // 日付で並べ替えできる列
   TK.MONTHKEYS = C.filter(function (x) { return /^m\d\d$/.test(x.k); }).map(function (x) { return x.k; });
@@ -232,7 +236,8 @@
       ret: [],   // 列ではなく、退職予定日・退職日（退職日から判定。js/companylogic.js の retDates）＋2号変更（workers.js が直接出す）
       staff: ['cs', 'sales', 'coord'],
       flow: ['offM', 'offD', 'startD', 'kick', 'attend', 'condUrl'],
-      visa: ['vNew', 'vApplyD', 'vNo', 'vGrantD', 'vExp']
+      visa: ['vNew', 'vApplyD', 'vNo', 'vGrantD', 'vExp'],
+      note: ['caution']
     },
     labels: { attend: 'アテンド日（在留許可前アテンド記録）' },
     table: ['mtg']
