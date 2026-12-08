@@ -402,7 +402,7 @@
       if (TK.DETAIL.table.indexOf(g[0]) >= 0) { out += mtgSection(w); return; }
       if (g[0] === 'ret') {   // 退職予定日・退職日だけ（退職日から判定。自動）
         const rd = TK.coLogic.retDates(w, D.today), fld = function (label, v) { return '<div><div class="k">' + label + ' ' + OWN_TAG.calc + '</div><div class="v ro">' + (v ? h(v) : '<span class="dim">—</span>') + '</div></div>'; };
-        out += '<section class="card"><div class="hd"><h2>' + h(g[1]) + '</h2></div><div class="grid">' + fld('退職予定日', rd.plan) + fld('退職日', rd.done) + fieldHtml(w, TK.COLMAP.go2) + '</div></section>';
+        out += '<section class="card"><div class="hd"><h2>' + h(g[1]) + '</h2></div><div class="grid">' + fld('退職予定日', rd.plan) + fld('退職日', rd.done) + fieldHtml(w, TK.COLMAP.risk) + fieldHtml(w, TK.COLMAP.riskD) + fieldHtml(w, TK.COLMAP.go2) + '</div></section>';
         return;
       }
       const cs = TK.detailCols(g[0]);

@@ -147,6 +147,9 @@
   c('gEndM', '保証終了月', 'ret', 'text', '保証終了月');
   c('gEnd', '保証期間終了', 'ret', 'date', '保証期間終了');
   c('dup', '重複確認', 'ret', 'text', '重複確認');
+  // 退職可能性（高・中・低・要観察。選ぶ）と、それを入れた日（自動。直すこともできる）
+  c('risk', '退職可能性', 'ret', 'text', '（システム追加）退職の可能性：高／中／低／要観察', true);
+  c('riskD', '退職可能性入力日', 'ret', 'date', '（システム追加）退職可能性を入れた日（自動。直すこともできる）');
   c('go2', '2号変更（退職から除外）', 'ret', 'text', '（システム追加）2号変更で退職処理した人は「2号変更」を選ぶ。数値管理の退職数から除く');
 
   // 建設計画
@@ -205,6 +208,9 @@
   // 入力のしかた：opts＝選択肢から選ぶ／staff＝トクティースタッフの名前を候補に出す（セルのダブルクリック・詳細画面の入力で使う）
   TK.COLMAP.tjSt.opts = TK.TJ_STATUS;
   TK.COLMAP.go2.opts = ['', '2号変更'];
+  /** 退職可能性の選択肢（ユーザー指示 2026-12-08） */
+  TK.RISKS = ['高', '中', '低', '要観察'];
+  TK.COLMAP.risk.opts = TK.RISKS;
   TK.COLMAP.caution.long = true;   // 長い文章（複数行）。表は省略表示、入力は複数行の欄
   TK.COLMAP.tjStaff.staff = true;
   TK.DATECOLS = C.filter(function (x) { return x.t === 'date'; }); // 日付で並べ替えできる列

@@ -11,6 +11,7 @@
     { sec: '報告', items: [{ id: 'report', label: '報告書作成', ready: true }] },
     { sec: 'ビザ', items: [{ id: 'visacheck', label: 'VISAチェック', ready: true }, { id: 'visa', label: 'ビザ申請管理', ready: true }] },
     { sec: 'リファラル・転職', items: [{ id: 'referral', label: 'リファラル', ready: true }, { id: 'transfer', label: '転職支援', ready: true }] },
+    { sec: '退職', items: [{ id: 'retire', label: '退職', ready: true }] },
     { sec: '数値管理', items: [{ id: 'n-total', label: '総数', ready: true }, { id: 'n-jcs', label: '日本人CS別', ready: true }, { id: 'n-fcs', label: '外国人CS別', ready: true }, { id: 'n-nat', label: '国籍別', ready: true }, { id: 'n-job', label: '分野別', ready: true }, { id: 'n-tj', label: '転職', ready: true }, { id: 'n-ref', label: 'リファラル', ready: true }] },
     { sec: '管理', adminOnly: true, items: [{ id: 'users', label: 'ユーザ管理', ready: true }] }   // 管理者だけに出す
   ];
@@ -146,6 +147,7 @@
     else if (S.view === 'visa') html += TK.pages.visaapp.page(D);
     else if (S.view === 'referral') html += TK.pages.referral.page(D);
     else if (S.view === 'transfer') html += TK.pages.transfer.page(D);
+    else if (S.view === 'retire') html += TK.pages.retire.page(D);
     else if (/^n-/.test(S.view) && TK.numLogic.viewOf(S.view)) html += TK.pages.numbers.page(D, S.view);
     else html += '<div class="top"><div><h1>' + h(labelOf(S.view)) + '</h1></div></div><section class="card soonbox"><b>このページは準備中です</b>就業者管理表の次に、1ページずつ追加していきます。</section>';
     document.getElementById('main').innerHTML = html;

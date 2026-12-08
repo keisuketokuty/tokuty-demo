@@ -112,6 +112,8 @@
         w.retD = TK.addDays(w.startD, int(30, Math.max(31, TK.diffDays(w.startD, today) - 1)));
         w.retFlag = '済';
       }
+      // 退職可能性（見本。乱数は使わず、在籍中の一部の人に決まった並びで入れる）
+      if (!w.retD && i % 9 === 0) { w.risk = ['高', '中', '低', '要観察'][Math.floor(i / 9) % 4]; w.riskD = TK.addDays(today, -((i * 3) % 40)); }
       w.gEnd = TK.addDays(w.startD, 365); w.gEndM = ymLabel(w.gEnd);
       w.dup = ''; w.work = w.retD ? '停止' : (w.startD <= today ? '稼働' : '');
 

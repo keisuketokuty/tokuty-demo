@@ -181,6 +181,7 @@
         L.edits[w.id][k] = v;
       }
       save(L);
+      if (k === 'risk') { const d = v ? TK.today() : ''; w.riskD = d; this.saveCell(w, 'riskD', d); }   // 退職可能性を入れた日を自動で記録（退職可能性リストの日付）
       if (k === 'tjSt') { const d = v ? TK.today() : ''; w.tjD = d; this.saveCell(w, 'tjD', d); }   // 転職支援ステータスを入れた日を自動で記録（マイページの転職支援数は、この月で数える）
       return true;
     },
