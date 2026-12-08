@@ -34,7 +34,7 @@
   function cellText(td) {
     const s = td.querySelector('select');
     if (s) return s.selectedOptions && s.selectedOptions[0] ? s.selectedOptions[0].text : '';
-    const i = td.querySelector('input:not([type=checkbox])');
+    const i = td.querySelector('textarea, input:not([type=checkbox])');
     if (i) return i.value;
     return td.textContent;
   }

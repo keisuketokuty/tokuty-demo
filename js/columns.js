@@ -19,6 +19,7 @@
     ['staff', '担当者'],
     ['flow', '内定〜就業'],
     ['visa', 'ビザ'],
+    ['vapp', 'ビザ申請管理'],
     ['docs', '書類・郵送'],
     ['mtg', '定期面談'],
     ['fee', '費用・請求'],
@@ -164,6 +165,14 @@
   // ビザ申請管理ページの「建設計画（未・済）」と添付リンク（システム追加）
   c('conSt', '建設計画（未・済）', 'cons', 'text', '（システム追加）ビザ申請管理ページの建設計画：未／済');
   c('conUrl', '建設計画（添付リンク）', 'cons', 'url', '（システム追加）建設計画の書類のリンク（Googleドライブ等）');
+  // ビザ申請管理ページの項目（システム追加。ユーザー指示 2026-12-08）
+  c('docSt', '本人書類（未・済）', 'vapp', 'text', '（システム追加）ビザ申請管理ページの本人書類：未／済');
+  c('empSt', '雇用条件書（状況）', 'vapp', 'text', '（システム追加）雇用条件書の状況：未／企業待ち／本人待ち／済');
+  c('missCo', '不足（企業）', 'vapp', 'text', '（システム追加）ビザ申請で、企業から足りない書類・情報');
+  c('missW', '不足（就業者）', 'vapp', 'text', '（システム追加）ビザ申請で、就業者本人から足りない書類・情報');
+  c('slackSt', 'Slack投稿（投稿済）', 'vapp', 'text', '（システム追加）就業者の本人書類回収依頼をSlackに投稿したら「投稿済」');
+  c('slackD', 'Slack投稿日', 'vapp', 'date', '（システム追加）Slackに投稿した日');
+  c('vMemo', 'ビザ申請メモ（共有）', 'vapp', 'text', '（システム追加）ビザ申請のメモ（全員で共有）');
   c('conAp', '建設計画認定日', 'cons', 'date', '建設計画認定日');
   c('conD1', '建設計画対応日(1)', 'cons', 'date', '建設計画対応日');
   c('conD2', '建設計画対応日(2)', 'cons', 'date', '建設計画対応日');
@@ -211,6 +220,12 @@
   /** 退職可能性の選択肢（ユーザー指示 2026-12-08） */
   TK.RISKS = ['高', '中', '低', '要観察'];
   TK.COLMAP.risk.opts = TK.RISKS;
+  TK.COLMAP.docSt.opts = ['', '未', '済'];
+  TK.COLMAP.slackSt.opts = ['', '投稿済'];
+  TK.COLMAP.empSt.opts = ['', '未', '企業待ち', '本人待ち', '済'];
+  TK.COLMAP.conSt.opts = ['', '未', '済'];
+  ['missCo', 'missW', 'vMemo'].forEach(function (k) { TK.COLMAP[k].long = true; });
+  TK.COLMAP.vmk.staff = true;
   TK.COLMAP.caution.long = true;   // 長い文章（複数行）。表は省略表示、入力は複数行の欄
   TK.COLMAP.tjStaff.staff = true;
   TK.DATECOLS = C.filter(function (x) { return x.t === 'date'; }); // 日付で並べ替えできる列
@@ -243,6 +258,7 @@
       staff: ['cs', 'sales', 'coord'],
       flow: ['offM', 'offD', 'startD', 'kick', 'attend', 'condUrl'],
       visa: ['vNew', 'vApplyD', 'vNo', 'vGrantD', 'vExp'],
+      vapp: ['vmk', 'docSt', 'empSt', 'conSt', 'conUrl', 'missCo', 'missW', 'vMemo', 'slackSt', 'slackD'],   // ビザ申請管理ページと同じ項目（ビザ申請管理で直せるものは、ここでも直せる）
       note: ['caution']
     },
     labels: { attend: 'アテンド日（在留許可前アテンド記録）' },

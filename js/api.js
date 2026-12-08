@@ -214,6 +214,16 @@
   */
   const STYLE_KEY = function (email) { return 'tk.report.style.' + (String(email || '').trim().toLowerCase() || 'default'); };
   const wait = function (v, ms) { return new Promise(function (res) { setTimeout(function () { res(v); }, ms || 400); }); };
+  /*
+    Slack投稿（ビザ申請管理・就業者の本人書類回収依頼。いまは仮の動作で、何も送らない）
+    連携を作るときは、post の中身だけを、サーバー側（Slack の chat.postMessage を呼ぶ処理。トークンはサーバーに置く）に差し替える。
+      入力 p：{ channel, main（本文）, follow（main のスレッドに続けて投稿する本文） } → 成功なら { ok: true }、できなければ { ok: false, reason }
+    画面は ok のときだけ「投稿済」にする（送っていないのに投稿済にしない）
+  */
+  TK.api.slack = {
+    post: function () { return wait({ ok: false, mock: true, reason: 'Slack連携は、まだ接続していないため送れません（「投稿内容」で確認・コピーして、手で投稿したら「投稿済にする」を押せます）' }, 300); }
+  };
+
   TK.api.report = {
     /** 学習済みの癖（このブラウザに保存。過去の報告書の全文は保存しない）。{ profile, files } または null */
     loadStyle: function (email) { return TK.store.get(STYLE_KEY(email), null); },

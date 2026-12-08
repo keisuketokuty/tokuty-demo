@@ -41,6 +41,7 @@
     rows.forEach(function (w) {
       [1, 2, 3, 4].forEach(function (q) { w['q' + q + 'w'] = latestQuarter(w, q); });
       w.st = TK.statusOf(w, today);
+      if (TK.vaLogic && TK.vaLogic.applyPlan) TK.vaLogic.applyPlan(w);   // 在籍中の人の「申請するビザ種別」（ビザ申請管理のルール）
       w.vLeft = TK.visaLeftOf(w, today);
       w.dOffCond = dd(w.offD, w.condD);                 // 内定日 → 雇用条件書確定日
       w.dOffNow = dd(w.offD, today);                    // 内定日 → 本日
